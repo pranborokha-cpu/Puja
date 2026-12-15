@@ -49,16 +49,22 @@ jobs:
       - name: Ensure Android platform files exist
         run: flutter create --platforms=android .
 
+     
+
       - name: Add Test AdMob App ID to AndroidManifest.xml
         run: |
-          python3 -c "
+          python3 - << 'EOF'
           p = 'android/app/src/main/AndroidManifest.xml'
           s = open(p).read()
-          tag = '<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"ca-app-pub-3940256099942544~3347511713\"/>'
+          tag = '<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>'
           if 'com.google.android.gms.ads.APPLICATION_ID' not in s:
-              s = s.replace('</application>', f'    {tag}\n    </application>')
-              open(p, 'w').write(s)
-          "
+              s = s.replace('</application>', f'        {tag}\n    </application>')
+          open(p, 'w').write(s)
+          print(open(p).read())
+          EOF
+
+
+
 
       - name: Disable Android Lint for Release
         run: |
