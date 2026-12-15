@@ -23,6 +23,29 @@ jobs:
         with:
           channel: 'stable'
 
+      - name: Normalize lib folder paths
+        run: |
+          python3 - << 'EOF'
+          import os, shutil
+          targets = {
+              'main.dart': 'lib/main.dart',
+              'tool_item.dart': 'lib/models/tool_item.dart',
+              'ad_free_service.dart': 'lib/services/ad_free_service.dart',
+              'simple_tools.dart': 'lib/screens/tools/simple_tools.dart',
+              'ads_free_screen.dart': 'lib/screens/ads_free_screen.dart',
+              'home_screen.dart': 'lib/screens/home_screen.dart',
+          }
+          for root, _, files in os.walk('lib'):
+              for f in files:
+                  if f in targets:
+                      src = os.path.join(root, f)
+                      dst = targets[f]
+                      if os.path.abspath(src) != os.path.abspath(dst):
+                          os.makedirs(os.path.dirname(dst), exist_ok=True)
+                          shutil.copy2(src, dst)
+                          print(f'Copied {src} -> {dst}')
+          EOF
+
       - name: Ensure Android platform files exist
         run: flutter create --platforms=android .
 
