@@ -4,12 +4,24 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'screens/home_screen.dart';
 import 'services/ad_free_service.dart';
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await MobileAds.instance.initialize();
   final adFreeService = AdFreeService();
-  await adFreeService.init();
   runApp(AllToolsApp(adFreeService: adFreeService));
+  _initServices(adFreeService);
+}
+
+Future<void> _initServices(AdFreeService adFreeService) async {
+  try {
+    await MobileAds.instance.initialize();
+  } catch (e) {
+    debugPrint('MobileAds init error: $e');
+  }
+  try {
+    await adFreeService.init();
+  } catch (e) {
+    debugPrint('AdFreeService init error: $e');
+  }
 }
 
 class AllToolsApp extends StatefulWidget {
