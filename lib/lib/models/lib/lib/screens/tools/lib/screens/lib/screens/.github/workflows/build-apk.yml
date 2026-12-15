@@ -40,6 +40,9 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      - name: Generate App Launcher Icon
+        run: dart run flutter_launcher_icons
+
       - name: Build Release APK
         run: flutter build apk --release
 
@@ -48,4 +51,3 @@ jobs:
         with:
           name: all-tools-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
-          
