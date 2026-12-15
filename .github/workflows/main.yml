@@ -43,13 +43,10 @@ jobs:
                       if os.path.abspath(src) != os.path.abspath(dst):
                           os.makedirs(os.path.dirname(dst), exist_ok=True)
                           shutil.copy2(src, dst)
-                          print(f'Copied {src} -> {dst}')
           EOF
 
       - name: Ensure Android platform files exist
         run: flutter create --platforms=android .
-
-     
 
       - name: Add Test AdMob App ID to AndroidManifest.xml
         run: |
@@ -60,11 +57,15 @@ jobs:
           if 'com.google.android.gms.ads.APPLICATION_ID' not in s:
               s = s.replace('</application>', f'        {tag}\n    </application>')
           open(p, 'w').write(s)
-          print(open(p).read())
           EOF
 
-
-
+      - name: Add ProGuard rule for AdMob
+        run: |
+          cat << 'EOF' > android/app/proguard-rules.pro
+          -keep class androidx.work.impl.WorkDatabase_Impl { <init>(); }
+          -keep class androidx.work.impl.** { *; }
+          -dontwarn androidx.work.impl.**
+          EOF
 
       - name: Disable Android Lint for Release
         run: |
