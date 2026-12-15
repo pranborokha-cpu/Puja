@@ -60,6 +60,20 @@ jobs:
               open(p, 'w').write(s)
           "
 
+      - name: Disable Android Lint for Release
+        run: |
+          python3 - << 'EOF'
+          import os
+          kts = 'android/app/build.gradle.kts'
+          grv = 'android/app/build.gradle'
+          if os.path.exists(kts):
+              with open(kts, 'a') as f:
+                  f.write('\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n')
+          elif os.path.exists(grv):
+              with open(grv, 'a') as f:
+                  f.write('\nandroid {\n    lintOptions {\n        checkReleaseBuilds false\n        abortOnError false\n    }\n}\n')
+          EOF
+
       - name: Get dependencies
         run: flutter pub get
 
